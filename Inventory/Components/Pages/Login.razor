@@ -1,0 +1,83 @@
+@page "/login"
+@rendermode InteractiveServer
+@using Inventory.Models
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+@using Inventory.Components
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager NavigationManager
+
+@{
+    // Optional: Add a title to the page if your layout supports it
+    // <PageTitle>Login</PageTitle> 
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-lg">
+                <div class="card-header text-center">
+                    <h3 class="card-title mb-0">Iniciar Sesión</h3>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="@user" OnValidSubmit="@HandleLogin" FormName="loginForm">
+                        
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Usuario</label>
+                            <InputText 
+                                id="username" 
+                                @bind-Value="user.Username" 
+                                class="form-control" 
+                                placeholder="Username (admin)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <InputText 
+                                id="password" 
+                                @bind-Value="user.Password" 
+                                type="password" 
+                                class="form-control" 
+                                placeholder="Password (1234)" />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Entrar</button>
+                        </div>
+                    </EditForm>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="card-footer text-center bg-danger text-white">
+                        @error
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private User user = new User();
+    private string? error;
+    private readonly string _hardcodedUsername = "admin";
+    private readonly string _hardcodedPassword = "1234";
+
+    private async Task HandleLogin()
+    {
+        Console.WriteLine($"Attempting login with Username: {user.Username}, Password: {user.Password}");
+        if (user.Username == _hardcodedUsername && user.Password == _hardcodedPassword)
+        {
+            error = null;
+            // You must cast here to access your specific MarkUserAsAuthenticated method
+            var customProvider = (CustomAuthenticationStateProvider)AuthStateProvider;
+            await customProvider.MarkUserAsAuthenticated(user.Username, user.Password);
+            NavigationManager.NavigateTo("/"); // Redirect after successful login
+        }
+        else
+        {
+            error = "Invalid username or password";
+        }
+    }
+}
