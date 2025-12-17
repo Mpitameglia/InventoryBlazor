@@ -1,4 +1,7 @@
 @page "/login"
+@using Microsoft.AspNetCore.Authorization
+@attribute [AllowAnonymous]
+
 @rendermode InteractiveServer
 @using Inventory.Models
 @using Microsoft.AspNetCore.Components.Authorization
@@ -65,19 +68,21 @@
     private readonly string _hardcodedPassword = "1234";
 
     private async Task HandleLogin()
+{
+    if (user.Username == _hardcodedUsername && user.Password == _hardcodedPassword)
     {
-        Console.WriteLine($"Attempting login with Username: {user.Username}, Password: {user.Password}");
-        if (user.Username == _hardcodedUsername && user.Password == _hardcodedPassword)
-        {
-            error = null;
-            // You must cast here to access your specific MarkUserAsAuthenticated method
-            var customProvider = (CustomAuthenticationStateProvider)AuthStateProvider;
-            await customProvider.MarkUserAsAuthenticated(user.Username, user.Password);
-            NavigationManager.NavigateTo("/"); // Redirect after successful login
-        }
-        else
-        {
-            error = "Invalid username or password";
-        }
+        error = null;
+        var customProvider = (CustomAuthenticationStateProvider)AuthStateProvider;
+        
+        // Cambio aquí: pasamos solo el username y usamos await
+        await customProvider.MarkUserAsAuthenticated(user.Username);
+        
+        NavigationManager.NavigateTo("/");
     }
+    else
+    {
+        error = "Usuario o contraseña incorrectos";
+    }
+}
+
 }

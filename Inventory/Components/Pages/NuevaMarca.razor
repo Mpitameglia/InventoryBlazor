@@ -1,0 +1,64 @@
+@page "/marcas/nueva"
+@rendermode InteractiveServer
+@using Inventory.Models
+@using Inventory.Services
+@using Inventory.Components.Shared
+@inject MarcaService MarcaService
+@inject NavigationManager Nav
+
+<PageTitle>Nueva Marca</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4 class="mb-0"><i class="bi bi-award me-2"></i>Nueva Marca</h4>
+                </div>
+                <div class="card-body p-4">
+                    
+                    @* Componente de error reutilizable *@
+                    <ErrorAlert Message="@mensajeError" />
+
+                    <EditForm Model="@marca" OnValidSubmit="HandleGuardar" FormName="formMarca">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nombre de la Marca</label>
+                            <InputText @bind-Value="marca.Nombre" class="form-control form-control-lg" placeholder="Ej: Samsung, Apple, Sony..." />
+                            <ValidationMessage For="@(() => marca.Nombre)" class="text-danger small" />
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                                <i class="bi bi-check-circle me-2"></i>Guardar Marca
+                            </button>
+                            <button type="button" class="btn btn-link text-decoration-none text-secondary" @onclick='() => Nav.NavigateTo("/productos")'>
+                                Volver al listado
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Marca marca = new Marca();
+    private string? mensajeError;
+
+    private async Task HandleGuardar()
+    {
+        try 
+        {
+            mensajeError = null;
+            await MarcaService.AddMarcaAsync(marca);
+            Nav.NavigateTo("/productos/nuevo"); // Redirige directo a crear producto para agilizar el flujo
+        }
+        catch (Exception ex)
+        {
+            mensajeError = "No se pudo guardar la marca: " + ex.Message;
+        }
+    }
+}

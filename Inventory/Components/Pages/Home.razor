@@ -1,7 +1,23 @@
 ﻿@page "/"
+@using Microsoft.AspNetCore.Components.Authorization
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>¡Hola!</h1>
 
-Welcome to your new app.
+@* Usamos Context="authContext" para forzar al compilador a reconocerlo *@
+<AuthorizeView Context="authContext">
+    <Authorized>
+        <div class="alert alert-success">
+            @* Ahora usamos el nombre que definimos arriba *@
+            Estás logueado como: <strong>@authContext.User.Identity?.Name</strong>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <div class="alert alert-warning">
+            No has iniciado sesión. Por favor, ve al Login.
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+
+<p>Welcome to your new app.</p>

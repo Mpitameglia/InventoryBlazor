@@ -1,35 +1,51 @@
-using System.Collections.Generic;
-using System.Security.Claims;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using System.Security.Claims;
 
 public class CustomAuthenticationStateProvider : AuthenticationStateProvider
 {
-    // Hardcoded credentials for demonstration ONLY
-    private readonly string _hardcodedUsername = "admin";
-    private readonly string _hardcodedPassword = "1234";
+    private readonly ProtectedLocalStorage _localStorage;
+    private ClaimsPrincipal _anonymous = new ClaimsPrincipal(new ClaimsIdentity());
 
-    public async Task MarkUserAsAuthenticated(string username, string password)
+    public CustomAuthenticationStateProvider(ProtectedLocalStorage localStorage)
     {
-        var authenticatedUser = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, username) }, "customAuth"));
-        var authState = Task.FromResult(new AuthenticationState(authenticatedUser));
-        NotifyAuthenticationStateChanged(authState);
+        _localStorage = localStorage;
     }
 
-    public void MarkUserAsLoggedOut()
+    public override async Task<AuthenticationState> GetAuthenticationStateAsync()
     {
-        var anonymousUser = new ClaimsPrincipal(new ClaimsIdentity());
-        var authState = Task.FromResult(new AuthenticationState(anonymousUser));
-        NotifyAuthenticationStateChanged(authState);
+        try
+        {
+            // Intentar recuperar el usuario guardado
+            var userSessionStorageResult = await _localStorage.GetAsync<string>("user_session");
+            var username = userSessionStorageResult.Success ? userSessionStorageResult.Value : null;
+
+            if (string.IsNullOrWhiteSpace(username))
+                return await Task.FromResult(new AuthenticationState(_anonymous));
+
+            var claimsPrincipal = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, username) }, "customAuth"));
+            return await Task.FromResult(new AuthenticationState(claimsPrincipal));
+        }
+        catch
+        {
+            return await Task.FromResult(new AuthenticationState(_anonymous));
+        }
     }
 
-    public override Task<AuthenticationState> GetAuthenticationStateAsync()
+    public async Task MarkUserAsAuthenticated(string username)
     {
-        // In a real application, you'd check a cookie, token, or session here.
-        // For a simple hardcoded example, you'd need a way to persist the login state, 
-        // perhaps using a simple state service or a cookie, which is beyond this basic example's scope.
-        // This basic example assumes state is handled by other methods when the user logs in/out.
-        var anonymousUser = new ClaimsPrincipal(new ClaimsIdentity());
-        return Task.FromResult(new AuthenticationState(anonymousUser));
+        // Guardar en LocalStorage
+        await _localStorage.SetAsync("user_session", username);
+
+        var claimsPrincipal = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, username) }, "customAuth"));
+        NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(claimsPrincipal)));
+    }
+
+    public async Task MarkUserAsLoggedOut()
+    {
+        // Borrar de LocalStorage
+        await _localStorage.DeleteAsync("user_session");
+
+        NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(_anonymous)));
     }
 }

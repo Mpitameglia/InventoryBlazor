@@ -1,20 +1,24 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\Inventory\\Inventory\\Inventory.csproj": {}
+    "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\InventoryBlazor\\Inventory\\Inventory.csproj": {}
   },
   "projects": {
-    "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\Inventory\\Inventory\\Inventory.csproj": {
+    "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\InventoryBlazor\\Inventory\\Inventory.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\Inventory\\Inventory\\Inventory.csproj",
+        "projectUniqueName": "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\InventoryBlazor\\Inventory\\Inventory.csproj",
         "projectName": "Inventory",
-        "projectPath": "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\Inventory\\Inventory\\Inventory.csproj",
+        "projectPath": "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\InventoryBlazor\\Inventory\\Inventory.csproj",
         "packagesPath": "C:\\Users\\JoeVa\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\Inventory\\Inventory\\obj\\",
+        "outputPath": "C:\\Users\\JoeVa\\Documents\\Work\\EjerciciosDeEntrevista\\InventoryBlazor\\Inventory\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
           "C:\\Users\\JoeVa\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -51,6 +55,26 @@
               "target": "Package",
               "version": "[10.0.0, )",
               "autoReferenced": true
+            },
+            "Microsoft.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[10.0.1, )"
+            },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.1, )"
+            },
+            "Microsoft.EntityFrameworkCore.SqlServer": {
+              "target": "Package",
+              "version": "[10.0.1, )"
+            },
+            "Microsoft.EntityFrameworkCore.Tools": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.1, )"
             }
           },
           "imports": [
