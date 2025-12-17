@@ -1,0 +1,17 @@
+@page "/logout"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager NavigationManager
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        // Casteamos para usar el método que creamos en el paso anterior
+        var customProvider = (CustomAuthenticationStateProvider)AuthStateProvider;
+        customProvider.MarkUserAsLoggedOut();
+        
+        // Redirigir al inicio o login después de salir
+        NavigationManager.NavigateTo("/login");
+    }
+}

@@ -1,0 +1,51 @@
+@page "/categorias/nueva"
+@rendermode InteractiveServer
+@using Inventory.Models
+@using Inventory.Services
+@inject CategoriaService CategoriaService
+@inject NavigationManager Nav
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4 class="mb-0">Nueva Categoría</h4>
+                </div>
+                <div class="card-body p-4">
+                    <EditForm Model="@categoria" OnValidSubmit="HandleGuardar" FormName="formCategoria">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nombre de la Categoría</label>
+                            <InputText @bind-Value="categoria.Nombre" class="form-control form-control-lg" placeholder="Ej: Electrónica" />
+                            <ValidationMessage For="@(() => categoria.Nombre)" class="text-danger small" />
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">Crear Categoría</button>
+                            <button type="button" class="btn btn-link text-decoration-none" @onclick='() => Nav.NavigateTo("/productos")'>Volver</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Categoria categoria = new Categoria();
+
+    private async Task HandleGuardar()
+    {
+        try 
+        {
+            await CategoriaService.AddCategoriaAsync(categoria);
+            Nav.NavigateTo("/productos"); // Redirige tras éxito
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al guardar: {ex.Message}");
+        }
+    }
+}

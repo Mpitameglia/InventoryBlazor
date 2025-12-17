@@ -1,6 +1,9 @@
 using Inventory.Components;
 using Inventory.Services;
 using Microsoft.AspNetCore.Components.Authorization;
+using Inventory.Data;
+using Microsoft.EntityFrameworkCore; 
+
 
 
 
@@ -10,7 +13,20 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddSingleton<AuthService>();
+    // --- Configuración de Entity Framework Core ---
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+                       throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
+builder.Services.AddDbContext<InventoryContext>(options =>
+    options.UseSqlServer(connectionString));
+// ---------------------------------------------
+
+builder.Services.AddSingleton<AuthService>(); // (Nota: AuthService ya no es necesario si usas CustomAuthProvider)
+// --- Registrar los nuevos servicios de datos como Scoped ---
+// Scoped es apropiado para servicios que usan DbContexts en Blazor Server
+builder.Services.AddScoped<ProductoService>();
+builder.Services.AddScoped<CategoriaService>();
+builder.Services.AddScoped<MarcaService>();
 
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
 builder.Services.AddAuthorizationCore();

@@ -1,0 +1,141 @@
+@page "/productos/nuevo"
+@rendermode InteractiveServer
+@using Inventory.Models
+@using Inventory.Services
+@using Inventory.Components.Shared
+@inject ProductoService ProductoService
+@inject CategoriaService CategoriaService
+@inject MarcaService MarcaService
+@inject NavigationManager Nav
+
+<PageTitle>Nuevo Producto</PageTitle>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h3 class="mb-0 fs-4"><i class="bi bi-plus-circle me-2"></i>Nuevo Producto</h3>
+                </div>
+                <div class="card-body p-4">
+                    
+                    @* Visualización de errores de servidor componentizada *@
+                    <ErrorAlert Message="@mensajeErrorServidor" />
+
+                    <EditForm Model="@producto" OnValidSubmit="HandleGuardarProducto">
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nombre del Producto</label>
+                            <InputText @bind-Value="producto.Nombre" class="form-control" placeholder="Ej: Monitor 24 pulgadas" />
+                            <ValidationMessage For="@(() => producto.Nombre)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Descripción</label>
+                            <InputTextArea @bind-Value="producto.Descripcion" class="form-control" rows="2" placeholder="Detalles del producto..." />
+                            <ValidationMessage For="@(() => producto.Descripcion)" class="text-danger small" />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Precio</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <InputNumber @bind-Value="producto.Precio" class="form-control" />
+                                </div>
+                                <ValidationMessage For="@(() => producto.Precio)" class="text-danger small" />
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Stock Inicial</label>
+                                <InputNumber @bind-Value="producto.Stock" class="form-control" />
+                                <ValidationMessage For="@(() => producto.Stock)" class="text-danger small" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Categoría</label>
+                                <InputSelect @bind-Value="producto.CategoriaId" class="form-select">
+                                    <option value="">-- Seleccione categoría --</option>
+                                    @if (categorias != null)
+                                    {
+                                        @foreach (var cat in categorias)
+                                        {
+                                            <option value="@cat.Id">@cat.Nombre</option>
+                                        }
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => producto.CategoriaId)" class="text-danger small" />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Marca</label>
+                                <InputSelect @bind-Value="producto.MarcaId" class="form-select">
+                                    <option value="">-- Seleccione marca --</option>
+                                    @if (marcas != null)
+                                    {
+                                        @foreach (var m in marcas)
+                                        {
+                                            <option value="@m.Id">@m.Nombre</option>
+                                        }
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => producto.MarcaId)" class="text-danger small" />
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-outline-secondary px-4" @onclick='() => Nav.NavigateTo("/productos")'>
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                                <i class="bi bi-save me-2"></i>Guardar Producto
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Producto producto = new Producto();
+    private List<Categoria>? categorias;
+    private List<Marca>? marcas; 
+    private string? mensajeErrorServidor;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Carga paralela de datos iniciales
+            categorias = await CategoriaService.GetAllCategoriasAsync();
+            marcas = await MarcaService.GetAllMarcasAsync();
+
+            if (categorias == null || !categorias.Any() || marcas == null || !marcas.Any())
+            {
+                mensajeErrorServidor = "Atención: Debe registrar al menos una Categoría y una Marca antes de crear productos.";
+            }
+        }
+        catch (Exception ex)
+        {
+            mensajeErrorServidor = "Error al conectar con la base de datos: " + ex.Message;
+        }
+    }
+
+    private async Task HandleGuardarProducto()
+    {
+        try
+        {
+            mensajeErrorServidor = null;
+            await ProductoService.AddProductoAsync(producto);
+            Nav.NavigateTo("/productos");
+        }
+        catch (Exception ex)
+        {
+            mensajeErrorServidor = "No se pudo guardar el producto. Error: " + ex.Message;
+        }
+    }
+}
